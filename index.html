@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skull &amp; Vertebrae — Interactive Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --g-900:#0b3d24;
+    --g-800:#14532d;
+    --g-700:#166534;
+    --g-600:#15803d;
+    --g-500:#22c55e;
+    --g-400:#4ade80;
+    --g-200:#bbf7d0;
+    --g-100:#dcfce7;
+    --g-50:#f0fdf4;
+    --ink:#0f172a;
+    --muted:#5b7268;
+    --red:#dc2626;
+    --red-bg:#fee2e2;
+    --red-dark:#991b1b;
+    --radius:16px;
+    --shadow:0 14px 34px -22px rgba(6,78,59,.55);
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:'Cairo','Segoe UI',Tahoma,system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 560px at 8% -12%, #d1fae5 0%, transparent 60%),
+      radial-gradient(900px 500px at 102% -5%, #bbf7d0 0%, transparent 55%),
+      linear-gradient(180deg,#f6fef9 0%, #eefcf3 100%);
+    background-attachment:fixed;
+    min-height:100vh;
+    padding-bottom:30px;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{max-width:940px;margin:0 auto;padding:0 16px}
+  .hidden{display:none !important}
+
+  /* ============ HEADER ============ */
+  .site-header{
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(135deg,#0b3d24 0%, #15803d 58%, #22c55e 100%);
+    color:#fff;
+    padding:34px 16px 30px;
+    text-align:center;
+    border-bottom-left-radius:28px;
+    border-bottom-right-radius:28px;
+    box-shadow:0 20px 44px -26px rgba(6,78,59,.9);
+  }
+  .site-header::after{
+    content:"";
+    position:absolute;inset:0;
+    background:
+      radial-gradient(circle at 86% 16%, rgba(255,255,255,.18), transparent 42%),
+      radial-gradient(circle at 8% 92%, rgba(255,255,255,.12), transparent 40%);
+    pointer-events:none;
+  }
+  .site-header h1{
+    position:relative;
+    margin:0;
+    font-size:1.55rem;
+    font-weight:800;
+    letter-spacing:.2px;
+    line-height:1.5;
+  }
+  .site-header .sub{
+    position:relative;
+    margin:10px auto 0;
+    max-width:640px;
+    color:#d1fae5;
+    font-size:.9rem;
+    line-height:1.85;
+    font-weight:600;
+  }
+  .chips{
+    position:relative;
+    display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
+    margin-top:16px;
+  }
+  .chip{
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.28);
+    color:#f0fdf4;
+    font-size:.75rem;
+    font-weight:700;
+    padding:5px 12px;
+    border-radius:999px;
+    backdrop-filter:blur(4px);
+  }
+
+  /* ============ STATS BAR ============ */
+  .stats-bar{
+    position:sticky;
+    top:0;
+    z-index:60;
+    margin-top:18px;
+    background:rgba(255,255,255,.94);
+    backdrop-filter:blur(10px);
+    border-top:1px solid #d1fae5;
+    border-bottom:1px solid #d1fae5;
+    box-shadow:0 10px 26px -22px rgba(6,78,59,.85);
+  }
+  .stats-inner{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:10px 16px;
+  }
+  .stat{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 12px;
+    border-radius:999px;
+    background:var(--g-50);
+    border:1px solid #d1fae5;
+    min-width:96px;
+  }
+  .stat .ico{font-size:1rem;line-height:1}
+  .stat .txt{display:flex;flex-direction:column;line-height:1.15}
+  .stat .lbl{font-size:.66rem;color:var(--muted);font-weight:700}
+  .stat .val{font-size:.95rem;font-weight:800;color:var(--g-800)}
+  .stat.ok{background:#ecfdf3;border-color:#a7f3d0}
+  .stat.ok .val{color:#15803d}
+  .stat.bad{background:#fef2f2;border-color:#fecaca}
+  .stat.bad .val{color:#b91c1c}
+  .stat.time{background:#f0fdfa;border-color:#99f6e4}
+  .stat.time .val{color:#0f766e}
+  .stat.score{background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-color:#86efac}
+  .stat.score .val{color:#0b3d24}
+
+  .progress-track{
+    height:6px;
+    width:100%;
+    background:#e6f7ec;
+  }
+  #progressFill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#4ade80,#16a34a,#0b3d24);
+    border-radius:0 6px 6px 0;
+    transition:width .4s ease;
+  }
+
+  /* ============ QUIZ CARDS ============ */
+  main{padding-top:22px}
+
+  .q-card{
+    background:#fff;
+    border:1px solid #d9f0e2;
+    border-radius:var(--radius);
+    padding:18px 18px 16px;
+    margin-bottom:16px;
+    box-shadow:var(--shadow);
+    animation:pop .35s ease both;
+    transition:box-shadow .25s ease, border-color .25s ease;
+  }
+  .q-card:hover{border-color:#a7f3d0}
+  .q-card.answered{box-shadow:0 12px 28px -24px rgba(6,78,59,.7)}
+
+  @keyframes pop{
+    from{opacity:0;transform:translateY(10px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+
+  .q-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    direction:ltr;
+    margin-bottom:10px;
+  }
+  .q-num{
+    flex:0 0 auto;
+    display:grid;place-items:center;
+    min-width:34px;height:34px;
+    padding:0 8px;
+    border-radius:11px;
+    background:linear-gradient(135deg,#16a34a,#22c55e);
+    color:#fff;
+    font-weight:800;
+    font-size:.85rem;
+    box-shadow:0 6px 14px -8px rgba(22,163,74,.9);
+  }
+  .q-topic{
+    font-size:.7rem;
+    font-weight:800;
+    letter-spacing:.3px;
+    text-transform:uppercase;
+    color:#15803d;
+    background:var(--g-100);
+    border:1px solid #bbf7d0;
+    padding:4px 10px;
+    border-radius:999px;
+  }
+
+  .q-text{
+    direction:ltr;
+    text-align:left;
+    margin:0 0 14px;
+    font-size:1.02rem;
+    font-weight:700;
+    line-height:1.65;
+    color:#0f2b1d;
+  }
+
+  .options{display:flex;flex-direction:column;gap:9px}
+
+  .opt{
+    width:100%;
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    direction:ltr;
+    text-align:left;
+    padding:11px 13px;
+    border:1.6px solid #e0ece6;
+    border-radius:13px;
+    background:#fff;
+    color:#173226;
+    font-family:inherit;
+    font-size:.94rem;
+    font-weight:600;
+    line-height:1.5;
+    cursor:pointer;
+    transition:all .18s ease;
+  }
+  .opt:hover:not(:disabled){
+    border-color:var(--g-500);
+    background:var(--g-50);
+    transform:translateY(-1px);
+    box-shadow:0 10px 20px -16px rgba(22,163,74,.9);
+  }
+  .opt:focus-visible{outline:3px solid #86efac;outline-offset:2px}
+  .opt:disabled{cursor:default}
+
+  .opt .letter{
+    flex:0 0 27px;
+    height:27px;
+    border-radius:50%;
+    display:grid;place-items:center;
+    background:var(--g-100);
+    color:var(--g-700);
+    font-weight:800;
+    font-size:.78rem;
+    transition:all .18s ease;
+  }
+  .opt .opt-text{flex:1 1 auto;padding-top:1px}
+  .opt .mark{
+    flex:0 0 auto;
+    font-weight:900;
+    font-size:1.1rem;
+    line-height:1.2;
+    opacity:0;
+    transform:scale(.6);
+    transition:all .2s ease;
+  }
+
+  .opt.correct{
+    border-color:#16a34a;
+    background:linear-gradient(180deg,#ecfdf3,#dcfce7);
+  }
+  .opt.correct .letter{background:#16a34a;color:#fff}
+  .opt.correct .mark{opacity:1;transform:scale(1);color:#15803d}
+
+  .opt.wrong{
+    border-color:#ef4444;
+    background:linear-gradient(180deg,#fef2f2,#fee2e2);
+  }
+  .opt.wrong .letter{background:#dc2626;color:#fff}
+  .opt.wrong .mark{opacity:1;transform:scale(1);color:#dc2626}
+
+  .opt.dimmed{opacity:.62}
+
+  /* ============ FEEDBACK ============ */
+  .feedback{
+    margin-top:14px;
+    border-radius:13px;
+    padding:13px 15px;
+    border:1.5px solid transparent;
+    animation:slideIn .3s ease both;
+  }
+  @keyframes slideIn{
+    from{opacity:0;transform:translateY(-6px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  .feedback.ok{
+    background:linear-gradient(180deg,#f0fdf4,#dcfce7);
+    border-color:#86efac;
+  }
+  .feedback.bad{
+    background:linear-gradient(180deg,#fff5f5,#fee2e2);
+    border-color:#fca5a5;
+  }
+  .fb-title{
+    font-weight:800;
+    font-size:.95rem;
+    margin-bottom:8px;
+    color:#14532d;
+  }
+  .feedback.bad .fb-title{color:#991b1b}
+  .fb-title b{font-weight:800}
+
+  .fb-en{
+    direction:ltr;
+    text-align:left;
+    font-size:.88rem;
+    font-weight:600;
+    line-height:1.6;
+    color:#134e3a;
+    background:rgba(255,255,255,.72);
+    border-radius:9px;
+    padding:8px 11px;
+    margin-bottom:7px;
+    border:1px solid rgba(134,239,172,.6);
+  }
+  .feedback.bad .fb-en{
+    color:#7f1d1d;
+    border-color:rgba(252,165,165,.7);
+  }
+  .fb-ar{
+    direction:rtl;
+    text-align:right;
+    font-size:.88rem;
+    font-weight:600;
+    line-height:1.8;
+    color:#166534;
+  }
+  .feedback.bad .fb-ar{color:#991b1b}
+
+  /* ============ RESULT ============ */
+  .result{margin-top:26px}
+  .result-card{
+    background:#fff;
+    border:1px solid #bbf7d0;
+    border-radius:22px;
+    padding:28px 20px;
+    text-align:center;
+    box-shadow:0 26px 50px -34px rgba(6,78,59,.85);
+    animation:pop .4s ease both;
+  }
+  .ring{
+    width:172px;height:172px;
+    margin:0 auto 18px;
+    border-radius:50%;
+    display:grid;place-items:center;
+    background:conic-gradient(#22c55e calc(var(--p,0) * 1%), #e2f7ea 0);
+    transition:background .6s ease;
+  }
+  .ring-inner{
+    width:134px;height:134px;
+    border-radius:50%;
+    background:#fff;
+    display:grid;place-items:center;
+    align-content:center;
+    box-shadow:inset 0 0 0 1px #d1fae5;
+  }
+  #scorePct{
+    font-size:2rem;
+    font-weight:800;
+    color:#14532d;
+    line-height:1.1;
+  }
+  .ring-inner small{
+    font-size:.7rem;
+    font-weight:700;
+    color:var(--muted);
+  }
+  .result-card h2{
+    margin:0 0 6px;
+    font-size:1.25rem;
+    color:#0b3d24;
+    font-weight:800;
+  }
+  .result-card p#resultMsg{
+    margin:0 0 20px;
+    color:var(--muted);
+    font-weight:700;
+    font-size:.92rem;
+  }
+  .result-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+    gap:10px;
+  }
+  .rg-item{
+    background:var(--g-50);
+    border:1px solid #d1fae5;
+    border-radius:14px;
+    padding:12px 8px;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+  }
+  .rg-item span{font-size:1.15rem}
+  .rg-item b{font-size:1.15rem;color:#14532d;font-weight:800}
+  .rg-item small{font-size:.7rem;color:var(--muted);font-weight:700}
+  .rg-item.ok{background:#ecfdf3;border-color:#a7f3d0}
+  .rg-item.ok b{color:#15803d}
+  .rg-item.bad{background:#fef2f2;border-color:#fecaca}
+  .rg-item.bad b{color:#b91c1c}
+
+  /* ============ ACTIONS ============ */
+  .actions{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin:26px 0 10px;
+  }
+  .btn{
+    font-family:inherit;
+    font-weight:800;
+    font-size:.92rem;
+    padding:12px 22px;
+    border-radius:999px;
+    border:none;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    transition:all .2s ease;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg,#15803d,#22c55e);
+    color:#fff;
+    box-shadow:0 14px 26px -16px rgba(22,163,74,1);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 30px -16px rgba(22,163,74,1)}
+  .btn-ghost{
+    background:#fff;
+    color:#15803d;
+    border:1.6px solid #86efac;
+  }
+  .btn-ghost:hover{background:var(--g-50);transform:translateY(-2px)}
+
+  /* ============ FOOTER ============ */
+  .site-footer{
+    margin-top:34px;
+    padding:22px 16px 8px;
+    text-align:center;
+    border-top:1px solid #d1fae5;
+  }
+  .site-footer p{
+    margin:0;
+    font-size:.86rem;
+    color:#4b6b5b;
+    font-weight:700;
+    letter-spacing:.2px;
+  }
+  .site-footer strong{color:#15803d;font-weight:800}
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width:640px){
+    .site-header h1{font-size:1.2rem}
+    .site-header .sub{font-size:.82rem}
+    .stat{min-width:auto;padding:5px 10px;gap:6px}
+    .stat .val{font-size:.85rem}
+    .stat .lbl{font-size:.6rem}
+    .q-card{padding:15px 14px}
+    .q-text{font-size:.96rem}
+    .opt{font-size:.88rem;padding:10px 11px}
+    .ring{width:150px;height:150px}
+    .ring-inner{width:118px;height:118px}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>🦴 Skull &amp; Vertebrae — Interactive Quiz</h1>
+  <p class="sub">70 سؤال اختيار من متعدد • تصحيح فوري مع توضيح بالعربي والإنجليزي • مؤقت • ترتيب عشوائي للأسئلة والخيارات</p>
+  <div class="chips">
+    <span class="chip">⏱️ مؤقت تلقائي</span>
+    <span class="chip">✅ تصحيح فوري</span>
+    <span class="chip">🔀 عشوائي كل مرة</span>
+    <span class="chip">🏆 علامة نهائية</span>
+  </div>
+</header>
+
+<div class="stats-bar">
+  <div class="wrap stats-inner">
+    <div class="stat time">
+      <span class="ico">⏱️</span>
+      <span class="txt"><span class="lbl">الوقت</span><span class="val" id="timer">00:00</span></span>
+    </div>
+    <div class="stat ok">
+      <span class="ico">✅</span>
+      <span class="txt"><span class="lbl">صحيحة</span><span class="val" id="statCorrect">0</span></span>
+    </div>
+    <div class="stat bad">
+      <span class="ico">❌</span>
+      <span class="txt"><span class="lbl">خاطئة</span><span class="val" id="statWrong">0</span></span>
+    </div>
+    <div class="stat">
+      <span class="ico">📝</span>
+      <span class="txt"><span class="lbl">تمت الإجابة</span><span class="val" id="statAnswered">0 / 70</span></span>
+    </div>
+    <div class="stat score">
+      <span class="ico">🏆</span>
+      <span class="txt"><span class="lbl">العلامة</span><span class="val" id="statScore">0%</span></span>
+    </div>
+  </div>
+  <div class="progress-track"><div id="progressFill"></div></div>
+</div>
+
+<main class="wrap">
+  <section id="quiz"></section>
+
+  <section id="result" class="result hidden">
+    <div class="result-card">
+      <div class="ring" id="ring">
+        <div class="ring-inner">
+          <span id="scorePct">0%</span>
+          <small>العلامة النهائية</small>
+        </div>
+      </div>
+      <h2 id="resultTitle">🎉 أنهيت الامتحان!</h2>
+      <p id="resultMsg"></p>
+      <div class="result-grid">
+        <div class="rg-item ok"><span>✅</span><b id="rCorrect">0</b><small>إجابات صحيحة</small></div>
+        <div class="rg-item bad"><span>❌</span><b id="rWrong">0</b><small>إجابات خاطئة</small></div>
+        <div class="rg-item"><span>🎯</span><b id="rScore">0 / 70</b><small>الدرجة</small></div>
+        <div class="rg-item"><span>⏱️</span><b id="rTime">00:00</b><small>الوقت المستغرق</small></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button type="button" class="btn btn-primary" id="resetBtn">🔄 إعادة الامتحان (ترتيب جديد)</button>
+    <button type="button" class="btn btn-ghost" id="topBtn">⬆️ للأعلى</button>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Designed by <strong>Masa Al-Mahasneh</strong> 🌿</p>
+</footer>
+
+<script>
+/* =========================================================
+   بيانات الأسئلة — 70 سؤال
+   o = الخيارات بالترتيب الأصلي، c = رقم الخيار الصحيح (0-3)
+   ========================================================= */
+const QUESTIONS = [
+  /* ---------- Skull: General ---------- */
+  {
+    topic:`Skull: General`,
+    q:`How many bones make up the skull in total?`,
+    o:[`20`,`21`,`22`,`26`], c:2,
+    en:`The skull = 22 bones: 8 cranial + 14 facial.`,
+    ar:`الـ skull فيه 22 عظمة: 8 cranial و 14 facial.`
+  },
+  {
+    topic:`Skull: General`,
+    q:`Which option correctly gives the number of cranial and facial bones?`,
+    o:[`14 cranial and 8 facial`,`8 cranial and 14 facial`,`6 cranial and 16 facial`,`10 cranial and 12 facial`], c:1,
+    en:`Cranial bones (brain box) = 8; facial bones = 14.`,
+    ar:`الـ cranial = 8 (صندوق الدماغ) والـ facial = 14.`
+  },
+  {
+    topic:`Skull: General`,
+    q:`Which of the following is NOT a cranial bone?`,
+    o:[`Sphenoid`,`Ethmoid`,`Lacrimal`,`Temporal`], c:2,
+    en:`The Lacrimal is a facial bone. The cranial bones are Frontal, Parietal, Occipital, Temporal, Sphenoid and Ethmoid.`,
+    ar:`الـ Lacrimal من الـ facial bones، مش من الـ cranial.`
+  },
+  {
+    topic:`Skull: General`,
+    q:`Which pair of cranial bones is paired (2 of each)?`,
+    o:[`Frontal and Occipital`,`Parietal and Temporal`,`Sphenoid and Ethmoid`,`Frontal and Parietal`], c:1,
+    en:`Parietal (2) and Temporal (2) are paired. Frontal, Occipital, Sphenoid and Ethmoid are single (1 each).`,
+    ar:`الـ Parietal والـ Temporal بس هم الـ paired، والباقي كل واحد منهم عظمة وحدة.`
+  },
+  {
+    topic:`Skull: General`,
+    q:`Which pair represents the UNPAIRED facial bones?`,
+    o:[`Nasal and Lacrimal`,`Palatine and Maxilla`,`Zygomatic and Inferior Conchae`,`Vomer and Mandible`], c:3,
+    en:`Vomer (1) and Mandible (1) are the only unpaired facial bones. The other six types are paired (2 each).`,
+    ar:`الـ Vomer والـ Mandible بس unpaired، والباقي كلهم paired.`
+  },
+
+  /* ---------- Frontal Bone ---------- */
+  {
+    topic:`Frontal Bone`,
+    q:`The frontal squama is best described as:`,
+    o:[`A thin, flat portion of the temporal bone`,`A thick, scalelike plate of bone that forms the forehead`,`A saddle-shaped structure of the sphenoid`,`A ridge-like arch that contains tooth sockets`], c:1,
+    en:`The frontal squama is the thick, scalelike plate of the frontal bone (the forehead).`,
+    ar:`الـ frontal squama هو الجزء السميك الشبيه بالقشرة وهو الجبهة. الخيار A وصف للـ temporal squama.`
+  },
+  {
+    topic:`Frontal Bone`,
+    q:`Where is the supraorbital foramen located?`,
+    o:[`On the supraorbital margin, slightly medial to its midpoint`,`On the supraorbital margin, slightly lateral to its midpoint`,`Inferior to the orbit in the maxilla`,`At the center of the zygomatic bone`], c:0,
+    en:`At the superior border of the orbit the frontal bone thickens to form the supraorbital margin, and the supraorbital foramen lies slightly medial to its midpoint.`,
+    ar:`الـ supraorbital foramen على الـ supraorbital margin وبكون أقرب شوي للـ medial من النص. الخيار D هو الـ zygomaticofacial foramen.`
+  },
+  {
+    topic:`Frontal Bone`,
+    q:`Which statement about the frontal bone is correct?`,
+    o:[`It forms the floor of the orbit and contains the sphenoidal sinus`,`It forms the medial wall of the orbit and contains the ethmoidal cells`,`It forms the lateral wall of the orbit and is a paired bone`,`It forms the roof of the orbit and contains mucous membrane–lined frontal sinuses`], c:3,
+    en:`From the supraorbital margin the frontal bone forms the roof of the orbit, and it contains frontal sinuses lined with mucous membrane.`,
+    ar:`الـ frontal bone بكوّن سقف الـ orbit وفيه frontal sinuses مبطنة بـ mucous membrane.`
+  },
+
+  /* ---------- Parietal Bones ---------- */
+  {
+    topic:`Parietal Bones`,
+    q:`Which description fits the parietal bones?`,
+    o:[`Two large, quadrilateral (four-sided) bones`,`One large triangular bone`,`Two small fingernail-sized bones`,`Two pyramidal bones at the base of the skull`], c:0,
+    en:`The parietal bones are two large quadrilateral bones. Fingernail-sized describes the lacrimal; pyramidal describes the petrous portion of the temporal bone.`,
+    ar:`الـ parietal عظمتين كبار رباعيات الأضلاع.`
+  },
+  {
+    topic:`Parietal Bones`,
+    q:`Which statement about the borders and surfaces of the parietal bone is correct?`,
+    o:[`The inferior border is denticulate and the external surface is concave`,`The inferior border forms a beveled articular surface, the other borders are denticulate, the external surface is slightly convex and the internal surface is concave`,`All borders are beveled, the external surface is concave and the internal surface is convex`,`The inferior border is denticulate, the other borders are beveled, and both surfaces are convex`], c:1,
+    en:`The inferior border is beveled (articular surface) while the other borders are denticulate. The external surface is slightly convex and the internal is concave.`,
+    ar:`الحافة السفلية beveled والباقي denticulate (مسننة)، والسطح الخارجي محدب والداخلي مقعر.`
+  },
+
+  /* ---------- Temporal Bones ---------- */
+  {
+    topic:`Temporal Bones`,
+    q:`The zygomatic process of the temporal bone:`,
+    o:[`Projects posteriorly from the mastoid portion`,`Projects anteriorly from the inferior portion of the temporal squama`,`Projects medially from the petrous portion`,`Projects inferiorly from the inferior surface of the bone`], c:1,
+    en:`The zygomatic process projects anteriorly from the inferior portion of the temporal squama. It joins the temporal process of the zygomatic bone to form the zygomatic arch. Projecting inferiorly describes the styloid process.`,
+    ar:`الـ zygomatic process بطلع للأمام من الجزء السفلي للـ temporal squama.`
+  },
+  {
+    topic:`Temporal Bones`,
+    q:`The mandibular fossa is:`,
+    o:[`A socket on the inferoposterior surface of the zygomatic process of the temporal bone`,`A rounded elevation anterior to the articular tubercle`,`An opening in the sphenoid for the mandibular nerve`,`A depression between the coronoid and condylar processes`], c:0,
+    en:`The mandibular fossa is a socket on the inferoposterior surface of the zygomatic process. The condylar process of the mandible articulates with it. Option D describes the mandibular notch.`,
+    ar:`الـ mandibular fossa هي تجويف (socket) على السطح الـ inferoposterior للـ zygomatic process.`
+  },
+  {
+    topic:`Temporal Bones`,
+    q:`The articular tubercle is:`,
+    o:[`Posterior to the mandibular fossa and inferior to the mastoid process`,`A depression on the occipital bone`,`A rounded elevation anterior to the mandibular fossa`,`The projection that attaches neck muscles`], c:2,
+    en:`The articular tubercle is a rounded elevation anterior to the mandibular fossa. The mandible's condylar process articulates with both.`,
+    ar:`الـ articular tubercle نتوء مدور قدام الـ mandibular fossa.`
+  },
+  {
+    topic:`Temporal Bones`,
+    q:`The mastoid portion of the temporal bone is:`,
+    o:[`Located at the base of the skull between the sphenoid and occipital, and houses the middle ear`,`Located anterior to the external auditory meatus and contains the carotid foramen`,`A thin, flat portion that forms the side of the cranium`,`Posterior and inferior to the external auditory meatus and contains mastoid air cells`], c:3,
+    en:`The mastoid portion lies posterior and inferior to the external auditory meatus and contains mastoid air cells. Infection of these cells is mastoiditis.`,
+    ar:`الـ mastoid portion بكون خلف وتحت الـ external auditory meatus وفيه mastoid air cells (والتهابها mastoiditis).`
+  },
+  {
+    topic:`Temporal Bones`,
+    q:`Which statement is correct?`,
+    o:[`The styloid process is a rounded projection posterior to the external auditory meatus and serves as an attachment for neck muscles`,`The mastoid process is a rounded projection posterior and inferior to the external auditory meatus and serves as an attachment for neck muscles`,`The mastoid process projects inferiorly from the inferior surface of the temporal bone`,`The styloid process contains the mastoid air cells`], c:1,
+    en:`The mastoid process is the rounded projection and the neck muscle attachment site. The styloid process is the one that projects inferiorly from the inferior surface.`,
+    ar:`الـ mastoid process مدور وبثبت عليه عضلات الرقبة، أما الـ styloid process فبنزل للأسفل.`
+  },
+  {
+    topic:`Temporal Bones`,
+    q:`The stylomastoid foramen transmits:`,
+    o:[`The facial (VII) nerve and the stylomastoid artery`,`The vestibulocochlear (VIII) nerve and the facial (VII) nerve`,`The hypoglossal (XII) nerve`,`The middle meningeal vessels`], c:0,
+    en:`The stylomastoid foramen transmits the facial nerve (VII) and the stylomastoid artery. The facial and vestibulocochlear nerves together pass through the internal auditory meatus.`,
+    ar:`الـ stylomastoid foramen بمرق منه facial nerve (VII) و stylomastoid artery.`
+  },
+  {
+    topic:`Temporal Bones`,
+    q:`The petrous portion of the temporal bone is:`,
+    o:[`A thin, flat plate forming the lateral wall of the cranium`,`Anterior to the sphenoid and contains the frontal sinus`,`Pyramidal, between the sphenoid and occipital bones at the skull base, and contains the internal and middle ear`,`Located lateral to the zygomatic arch and contains the mandibular fossa`], c:2,
+    en:`The petrous portion is pyramidal, at the skull base between the sphenoid and occipital bones. It houses the internal and middle ear and contains the carotid and jugular foramina.`,
+    ar:`الـ petrous portion هرمي الشكل بقاعدة الجمجمة بين الـ sphenoid والـ occipital وفيه الأذن الداخلية والوسطى.`
+  },
+  {
+    topic:`Temporal Bones`,
+    q:`The jugular foramen is located:`,
+    o:[`Anterior to the carotid foramen and posterior to the sphenoid`,`Superior to the occipital condyle`,`Lateral to the foramen ovale`,`Posterior to the carotid foramen and anterior to the occipital bone`], c:3,
+    en:`The jugular foramen lies posterior to the carotid foramen and anterior to the occipital bone.`,
+    ar:`الـ jugular foramen خلف الـ carotid foramen وقدام الـ occipital bone.`
+  },
+  {
+    topic:`Temporal Bones`,
+    q:`The internal auditory meatus transmits:`,
+    o:[`Facial (VII) and hypoglossal (XII) nerves`,`Facial (VII) and vestibulocochlear (VIII) nerves`,`Optic (II) nerve and ophthalmic artery`,`Accessory (XI) nerve and vertebral arteries`], c:1,
+    en:`The internal auditory meatus (petrous portion) transmits the facial (VII) and vestibulocochlear (VIII) nerves.`,
+    ar:`الـ internal auditory meatus بمرق منه facial (VII) و vestibulocochlear (VIII).`
+  },
+
+  /* ---------- Occipital Bone ---------- */
+  {
+    topic:`Occipital Bone`,
+    q:`Which group of structures passes through the foramen magnum?`,
+    o:[`Optic nerve and ophthalmic artery`,`Facial nerve and stylomastoid artery`,`Maxillary branch of trigeminal and middle meningeal vessels`,`Medulla oblongata, vertebral arteries, spinal arteries and accessory (XI) nerve`], c:3,
+    en:`The foramen magnum transmits the medulla oblongata, vertebral arteries, spinal arteries and the accessory (XI) nerve.`,
+    ar:`من الـ foramen magnum بمرق medulla oblongata و vertebral arteries و spinal arteries و accessory nerve (XI).`
+  },
+  {
+    topic:`Occipital Bone`,
+    q:`The occipital condyles articulate with:`,
+    o:[`The atlas (C1) forming the atlanto-occipital joints`,`The axis (C2) forming the atlanto-axial joint`,`The temporal bone's mandibular fossa`,`The sphenoid's pterygoid processes`], c:0,
+    en:`The occipital condyles are two oval processes with convex surfaces on either side of the foramen magnum. They form the atlanto-occipital joints with the atlas.`,
+    ar:`الـ occipital condyles بتفصلوا مع الـ atlas (C1) وبكوّنوا الـ atlanto-occipital joints.`
+  },
+  {
+    topic:`Occipital Bone`,
+    q:`The hypoglossal canal:`,
+    o:[`Lies inferior to each occipital condyle and transmits the accessory nerve`,`Lies in the sphenoid and transmits the maxillary nerve`,`Lies superior to each occipital condyle and transmits the hypoglossal (XII) nerve`,`Lies in the temporal bone and transmits the vagus nerve`], c:2,
+    en:`The hypoglossal canal is superior to each occipital condyle and transmits the hypoglossal (XII) nerve.`,
+    ar:`الـ hypoglossal canal فوق كل condyle وبمرق منه الـ hypoglossal nerve (XII).`
+  },
+  {
+    topic:`Occipital Bone`,
+    q:`The external occipital protuberance is:`,
+    o:[`Inferior to the foramen magnum on the anterior surface`,`The most prominent midline projection on the posterior surface of the occipital bone, superior to the foramen magnum`,`A rounded process on either side of the foramen magnum`,`The attachment point of the falx cerebri`], c:1,
+    en:`It is the most prominent midline projection on the posterior surface, above the foramen magnum. The superior and inferior nuchal lines are also on this bone. The falx cerebri attaches to the crista galli.`,
+    ar:`الـ external occipital protuberance أبرز نتوء بالخط الأوسط على السطح الخلفي فوق الـ foramen magnum.`
+  },
+
+  /* ---------- Sphenoid Bone ---------- */
+  {
+    topic:`Sphenoid Bone`,
+    q:`The sphenoid is called the "keystone" of the cranial floor because:`,
+    o:[`It occupies the middle part of the base of the skull and articulates with many bones`,`It is the largest and strongest skull bone`,`It is the only movable skull bone`,`It forms the posterior part and most of the base of the cranium`], c:0,
+    en:`The sphenoid (butterfly-shaped) occupies the middle of the skull base, a keystone position. Option D describes the occipital bone.`,
+    ar:`الـ sphenoid على شكل فراشة وبوسط قاعدة الجمجمة، فهو الـ keystone.`
+  },
+  {
+    topic:`Sphenoid Bone`,
+    q:`The body of the sphenoid is:`,
+    o:[`A solid, thin plate anterior to the ethmoid`,`A pair of wings projecting laterally`,`A hollowed, cubelike medial portion between the ethmoid and occipital bones, containing the sphenoidal sinus`,`The ridge anterior to the sella turcica`], c:2,
+    en:`The body is hollowed and cubelike, between the ethmoid and occipital bones. The sphenoidal sinus drains via a narrow opening into the superior aspect of the nasal cavity.`,
+    ar:`الـ body مجوف وشكله مكعب بين الـ ethmoid والـ occipital وفيه الـ sphenoidal sinus.`
+  },
+  {
+    topic:`Sphenoid Bone`,
+    q:`In the sella turcica, the anterior ridge and the back of the "saddle" are respectively:`,
+    o:[`Dorsum sellae and tuberculum sellae`,`Hypophyseal fossa and dorsum sellae`,`Hypophyseal fossa and tuberculum sellae`,`Tuberculum sellae and dorsum sellae`], c:3,
+    en:`Tuberculum sellae = anterior ridge; hypophyseal fossa = the depression in the middle; dorsum sellae = the back of the saddle.`,
+    ar:`الـ tuberculum sellae هو الحافة الأمامية والـ dorsum sellae هو ظهر السرج.`
+  },
+  {
+    topic:`Sphenoid Bone`,
+    q:`Which structure sits in the hypophyseal fossa?`,
+    o:[`Olfactory bulb`,`Pituitary gland`,`Medulla oblongata`,`Lacrimal sac`], c:1,
+    en:`The hypophyseal fossa is the depression of the sella turcica that contains the pituitary gland.`,
+    ar:`الـ hypophyseal fossa بتحتوي الـ pituitary gland.`
+  },
+  {
+    topic:`Sphenoid Bone`,
+    q:`The greater wings of the sphenoid:`,
+    o:[`Form part of the posterior orbit and lie anterior and superior to the lesser wings`,`Extend inferiorly and lie lateral to the nasal cavity`,`Project laterally from the body and form the anterolateral floor of the cranium`,`Form the roof of the nasal cavity`], c:2,
+    en:`The greater wings project laterally from the body and form the anterolateral floor of the cranium. Option A describes the lesser wings.`,
+    ar:`الـ greater wings بتطلع لجنب من الـ body وبتكوّن الأرضية الـ anterolateral للـ cranium.`
+  },
+  {
+    topic:`Sphenoid Bone`,
+    q:`The lesser wings of the sphenoid are:`,
+    o:[`Anterior and superior to the greater wings, forming part of the cranial floor and the posterior part of the orbit`,`Posterior and inferior to the greater wings, forming the lateral wall of the nasal cavity`,`Inferior projections that form the lateral posterior nasal region`,`Lateral projections forming the anterolateral cranial floor`], c:0,
+    en:`The lesser wings are anterior and superior to the greater wings. They form part of the cranial floor and the posterior part of the orbit.`,
+    ar:`الـ lesser wings قدام وفوق الـ greater wings وبشاركوا بالجزء الخلفي من الـ orbit.`
+  },
+  {
+    topic:`Sphenoid Bone`,
+    q:`The optic foramen is:`,
+    o:[`Between the greater and lesser wings`,`Posterior to the sella turcica and transmits the facial nerve`,`At the base of the lateral pterygoid process`,`Anterior to the sella turcica, transmitting the optic (II) nerve and ophthalmic artery into the orbit`], c:3,
+    en:`The optic foramen is anterior to the sella turcica and transmits the optic (II) nerve and ophthalmic artery to the orbit.`,
+    ar:`الـ optic foramen قدام الـ sella turcica وبمرق منه الـ optic nerve (II) و ophthalmic artery.`
+  },
+  {
+    topic:`Sphenoid Bone`,
+    q:`The superior orbital fissure is:`,
+    o:[`A rounded opening at the center of the zygomatic bone`,`A triangular slit lateral to the body, between the greater and lesser wings`,`A slit between the greater wing of the sphenoid and the posterior maxilla`,`An opening inferior to the supraorbital margin`], c:1,
+    en:`The superior orbital fissure is a triangular slit between the greater and lesser wings. The inferior orbital fissure is between the greater wing and the maxilla.`,
+    ar:`الـ superior orbital fissure شق مثلث بين الـ greater والـ lesser wings.`
+  },
+  {
+    topic:`Sphenoid Bone`,
+    q:`The pterygoid processes:`,
+    o:[`Project superiorly into the cranial cavity`,`Form the anterior wall of the sella turcica`,`Extend from the inferior part of the sphenoid and lie at the lateral posterior region of the nasal cavity`,`Form the roof of the orbit`], c:2,
+    en:`The pterygoid processes extend from the inferior part of the sphenoid, at the lateral posterior region of the nasal cavity.`,
+    ar:`الـ pterygoid processes بنزلوا من الجزء السفلي للـ sphenoid بالمنطقة الجانبية الخلفية للـ nasal cavity.`
+  },
+  {
+    topic:`Sphenoid Bone`,
+    q:`Which foramen is at the base of the lateral pterygoid process in the greater wing and transmits the mandibular branch of the trigeminal nerve?`,
+    o:[`Foramen ovale`,`Foramen rotundum`,`Foramen spinosum`,`Foramen lacerum`], c:0,
+    en:`The foramen ovale carries the mandibular branch of the trigeminal nerve. The foramen rotundum carries the maxillary branch.`,
+    ar:`الـ foramen ovale بمرق منه الـ mandibular branch من الـ trigeminal.`
+  },
+  {
+    topic:`Sphenoid Bone`,
+    q:`The foramen rotundum:`,
+    o:[`Transmits the mandibular branch of the trigeminal`,`Transmits the middle meningeal vessels`,`Lies between the greater and lesser wings`,`Lies at the junction of the anterior and medial parts of the sphenoid and transmits the maxillary branch of trigeminal (V)`], c:3,
+    en:`The foramen rotundum is at the junction of the anterior and medial parts of the sphenoid and transmits the maxillary branch of the trigeminal.`,
+    ar:`الـ foramen rotundum بمرق منه الـ maxillary branch من الـ trigeminal (V).`
+  },
+  {
+    topic:`Sphenoid Bone`,
+    q:`The foramen spinosum:`,
+    o:[`Transmits the maxillary nerve`,`Lies at the posterior angle of the sphenoid and transmits the middle meningeal blood vessels`,`Transmits the optic nerve`,`Is bounded by sphenoid, temporal and occipital bones`], c:1,
+    en:`The foramen spinosum is at the posterior angle of the sphenoid and transmits the middle meningeal blood vessels.`,
+    ar:`الـ foramen spinosum عند الزاوية الخلفية للـ sphenoid وبمرق منه الـ middle meningeal vessels.`
+  },
+  {
+    topic:`Sphenoid Bone`,
+    q:`The foramen lacerum is bounded:`,
+    o:[`Anteriorly by the occipital and posteriorly by the sphenoid`,`Anteriorly by the temporal and posteriorly by the ethmoid`,`Anteriorly by the sphenoid and posteriorly by the temporal and occipital bones`,`Anteriorly by the frontal and posteriorly by the parietal`], c:2,
+    en:`The foramen lacerum is bounded anteriorly by the sphenoid and posteriorly by the temporal and occipital bones.`,
+    ar:`الـ foramen lacerum حدوده من قدام الـ sphenoid ومن ورا الـ temporal والـ occipital.`
+  },
+
+  /* ---------- Ethmoid Bone ---------- */
+  {
+    topic:`Ethmoid Bone`,
+    q:`The ethmoid bone is:`,
+    o:[`A thick bone forming the forehead`,`A bone in the posterior cranial floor next to the foramen magnum`,`A butterfly-shaped bone in the middle of the skull base`,`A delicate, spongelike bone in the anterior part of the cranial floor between the two orbits`], c:3,
+    en:`The ethmoid is delicate and spongelike, located in the anterior cranial floor between the orbits.`,
+    ar:`الـ ethmoid عظمة هشة تشبه الإسفنج بالجزء الأمامي من أرضية الـ cranium بين الـ orbits.`
+  },
+  {
+    topic:`Ethmoid Bone`,
+    q:`Which of the following is NOT formed by the ethmoid bone?`,
+    o:[`Medial wall of the orbits`,`Superior portion of the nasal septum`,`Superior sidewalls of the nasal cavity`,`Inferior portion of the bony nasal septum`], c:3,
+    en:`The inferior portion of the bony nasal septum is formed by the vomer (with the maxillae and palatine). The ethmoid forms the superior portion via its perpendicular plate.`,
+    ar:`الجزء السفلي من الـ nasal septum من الـ vomer، مش من الـ ethmoid.`
+  },
+  {
+    topic:`Ethmoid Bone`,
+    q:`The lateral masses and the perpendicular plate of the ethmoid are respectively:`,
+    o:[`The roof of the nasal cavity and the point of attachment of the falx cerebri`,`The wall between the nasal cavity and orbits, and the superior portion of the nasal septum`,`The superior and middle nasal conchae`,`The olfactory foramina and the crista galli`], c:1,
+    en:`The lateral masses form the wall between the nasal cavity and the orbits. The perpendicular plate forms the superior part of the nasal septum.`,
+    ar:`الـ lateral masses جدار بين الـ nasal cavity والـ orbits، والـ perpendicular plate بكوّن الجزء العلوي من الـ nasal septum.`
+  },
+  {
+    topic:`Ethmoid Bone`,
+    q:`The cribriform plate:`,
+    o:[`Is vertical and forms the superior nasal septum`,`Is a triangular process for attachment of the falx cerebri`,`Is horizontal, lies in the anterior cranial floor, forms the roof of the nasal cavity and contains olfactory foramina for olfactory (I) nerves`,`Is the inferior nasal concha`], c:2,
+    en:`The cribriform plate is horizontal, forms the roof of the nasal cavity, and its olfactory foramina transmit the olfactory (I) nerves.`,
+    ar:`الـ cribriform plate أفقية وبتكوّن سقف الـ nasal cavity وفيها olfactory foramina بمروا منها الأعصاب الشمية (I).`
+  },
+  {
+    topic:`Ethmoid Bone`,
+    q:`The crista galli is:`,
+    o:[`A triangular process serving as the attachment point for the falx cerebri`,`A saddle-shaped structure containing the pituitary gland`,`A rounded elevation anterior to the mandibular fossa`,`A projection superior to the foramen magnum`], c:0,
+    en:`The crista galli is a triangular process of the ethmoid where the falx cerebri attaches.`,
+    ar:`الـ crista galli نتوء مثلث من الـ ethmoid بثبت عليه الـ falx cerebri.`
+  },
+  {
+    topic:`Ethmoid Bone`,
+    q:`Which statement about the nasal conchae is correct?`,
+    o:[`The ethmoid has superior, middle and inferior conchae`,`All three conchae are facial bones`,`The inferior nasal concha is part of the sphenoid`,`The ethmoid has superior and middle conchae, whereas the inferior nasal concha is a separate facial bone`], c:3,
+    en:`The ethmoid has the superior and middle nasal conchae. The inferior nasal conchae are separate paired facial bones located inferior to the middle conchae.`,
+    ar:`الـ ethmoid فيه superior و middle conchae، أما الـ inferior nasal concha فهي عظمة facial مستقلة.`
+  },
+
+  /* ---------- Facial Bones ---------- */
+  {
+    topic:`Facial Bones`,
+    q:`The nasal bones are:`,
+    o:[`Paired thin bones forming part of the medial orbital wall`,`Paired, small, flattened, rectangular bones that form the bridge of the nose`,`A single triangular bone forming the nasal septum`,`Paired bones that form the posterior hard palate`], c:1,
+    en:`The nasal bones are paired, small, flattened and rectangular, forming the bridge of the nose.`,
+    ar:`الـ nasal bones زوج صغير ومسطح ومستطيل وبكوّن جسر الأنف.`
+  },
+  {
+    topic:`Facial Bones`,
+    q:`The lacrimal bones are:`,
+    o:[`Large bones forming the floor of the orbit`,`Anterior to the nasal bones and form the bridge of the nose`,`Paired, fingernail-sized bones posterior and lateral to the nasal bones, forming part of the medial wall of the orbit`,`Unpaired bones located in the nasal septum`], c:2,
+    en:`The lacrimal bones are thin, paired and fingernail-sized, posterior and lateral to the nasal bones. The lacrimal fossa (formed with the maxilla) houses the lacrimal sac.`,
+    ar:`الـ lacrimal bones صغار بحجم الظفر خلف وجنب الـ nasal bones وبشاركوا بالجدار الـ medial للـ orbit، والـ lacrimal fossa بتكوّن مع الـ maxilla.`
+  },
+  {
+    topic:`Facial Bones`,
+    q:`The palatine bones:`,
+    o:[`Form the posterior portion of the hard palate, and their horizontal plates separate the nasal cavity from the oral cavity`,`Form the anterior three-quarters of the hard palate`,`Form the superior nasal septum`,`Form the lateral wall of the orbit`], c:0,
+    en:`The palatine bones form the posterior portion of the hard palate. Their horizontal plates separate the nasal and oral cavities.`,
+    ar:`الـ palatine بكوّن الجزء الخلفي من الـ hard palate والـ horizontal plates بتفصل الـ nasal cavity عن الـ oral cavity.`
+  },
+  {
+    topic:`Facial Bones`,
+    q:`The inferior nasal conchae are located:`,
+    o:[`Superior to the superior nasal conchae`,`At the roof of the nasal cavity`,`Within the sphenoid body`,`Inferior to the middle nasal conchae of the ethmoid bone`], c:3,
+    en:`The inferior nasal conchae lie inferior to the middle nasal conchae of the ethmoid bone.`,
+    ar:`الـ inferior nasal conchae تحت الـ middle conchae الخاصة بالـ ethmoid.`
+  },
+  {
+    topic:`Facial Bones`,
+    q:`Superiorly, the vomer articulates with:`,
+    o:[`The maxillae and palatine bones`,`The perpendicular plate of the ethmoid and the inferior surface of the sphenoid`,`The nasal bones and frontal bone`,`The lacrimal bones and zygomatic bones`], c:1,
+    en:`The vomer is an unpaired triangular bone. Superiorly it articulates with the perpendicular plate of the ethmoid and the inferior surface of the sphenoid.`,
+    ar:`الـ vomer من فوق بتفصل مع الـ perpendicular plate للـ ethmoid والسطح السفلي للـ sphenoid.`
+  },
+  {
+    topic:`Facial Bones`,
+    q:`Inferiorly, the vomer articulates with:`,
+    o:[`Both the maxillae and palatine bones, forming the inferior portion of the bony nasal septum`,`The ethmoid only, forming the roof of the nasal cavity`,`The sphenoid only, forming the sella turcica`,`The nasal bones, forming the bridge of the nose`], c:0,
+    en:`Inferiorly the vomer articulates with the maxillae and palatine bones and forms the inferior portion of the bony nasal septum.`,
+    ar:`الـ vomer من تحت بتفصل مع الـ maxillae والـ palatine وبكوّن الجزء السفلي من الـ nasal septum العظمي.`
+  },
+
+  /* ---------- Maxillae ---------- */
+  {
+    topic:`Maxillae`,
+    q:`Which option correctly describes the maxillae?`,
+    o:[`Unpaired, forming the nasal septum and the lateral orbital wall`,`Paired, forming the roof of the orbit and the bridge of the nose`,`Paired, forming part of the orbital floors, part of the lateral walls and floor of the nasal cavity, and most of the hard palate`,`Paired, forming the posterior hard palate only`], c:2,
+    en:`The maxillae are paired and form part of the orbital floors, part of the lateral walls and floor of the nasal cavity, and most of the hard palate. They also contain the maxillary sinus and the alveolar process.`,
+    ar:`الـ maxillae زوج وبكوّنوا جزء من أرضية الـ orbit وجزء من جدران وأرضية الـ nasal cavity ومعظم الـ hard palate.`
+  },
+  {
+    topic:`Maxillae`,
+    q:`The palatine process of the maxilla forms:`,
+    o:[`The posterior one-quarter of the hard palate`,`The posterior portion of the hard palate with its horizontal plate`,`The floor of the orbit`,`The anterior three-quarters of the hard palate`], c:3,
+    en:`The palatine process of the maxilla forms the anterior three-quarters of the hard palate. The posterior part is formed by the horizontal plates of the palatine bones.`,
+    ar:`الـ palatine process للـ maxilla بكوّن ثلاثة أرباع الـ hard palate الأمامية، والباقي من الـ palatine bones.`
+  },
+  {
+    topic:`Maxillae`,
+    q:`The inferior orbital fissure lies between:`,
+    o:[`The greater wing of the sphenoid and the posterior aspect of the maxilla`,`The greater and lesser wings of the sphenoid`,`The frontal bone and zygomatic bone`,`The lacrimal bone and ethmoid`], c:0,
+    en:`The inferior orbital fissure is between the greater wing of the sphenoid and the posterior aspect of the maxilla. The superior orbital fissure is between the greater and lesser wings.`,
+    ar:`الـ inferior orbital fissure بين الـ greater wing للـ sphenoid والجزء الخلفي من الـ maxilla.`
+  },
+
+  /* ---------- Zygomatic Bones ---------- */
+  {
+    topic:`Zygomatic Bones`,
+    q:`Which statement about the zygomatic bone is correct?`,
+    o:[`It forms the medial wall of the orbit`,`It forms the lateral wall and floor of the orbit, and its temporal process articulates with the zygomatic process of the temporal bone`,`It forms the roof of the orbit`,`It forms the zygomatic arch alone without the temporal bone`], c:1,
+    en:`The zygomatic bone forms the lateral wall and floor of each orbit. Its temporal process projects posteriorly and articulates with the temporal bone's zygomatic process to form the zygomatic arch.`,
+    ar:`الـ zygomatic بكوّن الجدار الجانبي وأرضية الـ orbit، والـ temporal process تبعه بتفصل مع الـ zygomatic process للـ temporal bone لتكوين الـ zygomatic arch.`
+  },
+  {
+    topic:`Zygomatic Bones`,
+    q:`The zygomaticofacial foramen:`,
+    o:[`Is at the base of the lateral pterygoid process`,`Lies inferior to the orbit in the maxilla`,`Is at the center of the zygomatic bone and transmits the zygomaticofacial nerve and vessels`,`Lies at the supraorbital margin`], c:2,
+    en:`The zygomaticofacial foramen is at the center of the zygomatic bone and transmits the zygomaticofacial nerve and vessels.`,
+    ar:`الـ zygomaticofacial foramen بنص الـ zygomatic bone وبمرق منه العصب والأوعية تبعتها.`
+  },
+
+  /* ---------- Mandible ---------- */
+  {
+    topic:`Mandible`,
+    q:`Which statement about the mandible is correct?`,
+    o:[`It is the smallest facial bone`,`It is a paired cranial bone`,`It is the only fixed skull bone`,`It is the largest and strongest facial bone and the only movable skull bone`], c:3,
+    en:`The mandible is arch-shaped, the largest and strongest facial bone and the only movable bone of the skull.`,
+    ar:`الـ mandible هي أكبر وأقوى facial bone والعظمة الوحيدة المتحركة بالـ skull.`
+  },
+  {
+    topic:`Mandible`,
+    q:`The body, rami and angle of the mandible are respectively:`,
+    o:[`Two perpendicular portions, the curved horizontal portion, and the junction where the ramus meets the coronoid process`,`The curved horizontal portion, the two perpendicular portions, and the point where the body meets the ramus`,`The ridge containing alveoli, the notch, and the foramen`,`The condylar process, the coronoid process, and the notch`], c:1,
+    en:`The body is the curved horizontal portion; the rami are the two perpendicular portions; the angle is where the body meets the ramus.`,
+    ar:`الـ body هو الجزء الأفقي المنحني، والـ rami الجزئين العموديين، والـ angle مكان التقاء الـ body مع الـ ramus.`
+  },
+  {
+    topic:`Mandible`,
+    q:`The condylar process of the mandible articulates with:`,
+    o:[`The mandibular fossa and articular tubercle of the temporal bone`,`The zygomatic process of the maxilla`,`The temporal process of the zygomatic bone`,`The occipital condyle`], c:0,
+    en:`The condylar process articulates with the mandibular fossa and the articular tubercle of the temporal bone.`,
+    ar:`الـ condylar process بتفصل مع الـ mandibular fossa والـ articular tubercle للـ temporal bone.`
+  },
+  {
+    topic:`Mandible`,
+    q:`Which pairing is correct?`,
+    o:[`Coronoid process: articulation with the temporal bone; mandibular notch: tooth sockets`,`Condylar process: temporalis attachment; mandibular notch: ridge on the ramus`,`Coronoid process: temporalis muscle attachment; mandibular notch: depression between the coronoid and condylar processes`,`Coronoid process: transmits the inferior alveolar nerve; mandibular notch: the foramen on the ramus`], c:2,
+    en:`The coronoid process is the temporalis muscle attachment. The mandibular notch is the depression between the coronoid and condylar processes.`,
+    ar:`الـ coronoid process بثبت عليه عضلة الـ temporalis، والـ mandibular notch منخفض بين الـ coronoid والـ condylar.`
+  },
+  {
+    topic:`Mandible`,
+    q:`The mental foramen and the mandibular foramen are located respectively:`,
+    o:[`On the medial surface of the ramus, and on the body medial to the angle`,`Superior to the second molar, and on the lateral surface of the coronoid process`,`Inferior to the first molar, and at the tip of the condylar process`,`Inferior to the second premolar tooth, and on the medial surface of each ramus`], c:3,
+    en:`The mental foramen is inferior to the second premolar; the mandibular foramen is on the medial surface of each ramus.`,
+    ar:`الـ mental foramen تحت الـ second premolar، والـ mandibular foramen على السطح الداخلي (medial) لكل ramus.`
+  },
+
+  /* ---------- Vertebrae + Atlas & Axis ---------- */
+  {
+    topic:`Vertebrae`,
+    q:`Which vertebral region has one vertebral foramen and two transverse foramina?`,
+    o:[`Cervical`,`Thoracic`,`Lumbar`,`Both thoracic and lumbar`], c:0,
+    en:`Cervical vertebrae have one vertebral foramen and two transverse foramina. Thoracic and lumbar have only one vertebral foramen.`,
+    ar:`الـ cervical بس فيها transverse foramina عدد 2، والـ thoracic والـ lumbar بس vertebral foramen واحد.`
+  },
+  {
+    topic:`Vertebrae`,
+    q:`Cervical spinous processes (C2–C6) are:`,
+    o:[`Long and fairly thick, projecting inferiorly`,`Slender and often bifid`,`Short and blunt, projecting posteriorly`,`Absent`], c:1,
+    en:`Cervical spinous processes (C2–C6) are slender and often bifid.`,
+    ar:`الـ spinous processes بالـ cervical (C2–C6) رفيعة وغالباً bifid (مشقوقة).`
+  },
+  {
+    topic:`Vertebrae`,
+    q:`Articular facets for ribs are:`,
+    o:[`Present in cervical and thoracic vertebrae`,`Present in lumbar vertebrae only`,`Present in thoracic vertebrae only`,`Present in all three regions`], c:2,
+    en:`Articular facets for ribs are present only in thoracic vertebrae; absent in cervical and lumbar.`,
+    ar:`الـ articular facets للأضلاع موجودة بس بالـ thoracic.`
+  },
+  {
+    topic:`Vertebrae`,
+    q:`The direction of the superior and inferior articular facets in thoracic vertebrae is:`,
+    o:[`Posterosuperior and anteroinferior`,`Medial and lateral`,`Anteromedial and posterolateral`,`Posterolateral and anteromedial`], c:3,
+    en:`Thoracic: superior facets posterolateral, inferior facets anteromedial. Cervical: posterosuperior / anteroinferior. Lumbar: medial / lateral.`,
+    ar:`بالـ thoracic: الـ superior posterolateral والـ inferior anteromedial. بالـ cervical: posterosuperior و anteroinferior. وبالـ lumbar: medial و lateral.`
+  },
+  {
+    topic:`Vertebrae`,
+    q:`Which correctly describes the size of intervertebral discs relative to vertebral bodies?`,
+    o:[`Cervical: thick relative to body size; thoracic: thin; lumbar: massive`,`Cervical: massive; thoracic: thick; lumbar: thin`,`Cervical: thin; thoracic: thick; lumbar: massive`,`All regions have equally thick discs`], c:0,
+    en:`Cervical discs are thick relative to the small vertebral bodies, thoracic discs are thin relative to the vertebral bodies, and lumbar discs are massive.`,
+    ar:`الـ cervical: thick نسبة لحجم الجسم، الـ thoracic: thin، الـ lumbar: massive.`
+  },
+  {
+    topic:`Atlas (C1)`,
+    q:`Regarding the atlas (C1):`,
+    o:[`It is the second cervical vertebra with a dens`,`It is the first cervical vertebra, ring-like, named after the Greek myth of Atlas`,`It is the first thoracic vertebra`,`It has a large body and bifid spinous process`], c:1,
+    en:`The atlas is the 1st cervical vertebra, a ring-like bone, named after the Greek myth Atlas.`,
+    ar:`الـ atlas أول cervical vertebra على شكل حلقة وسمي نسبة للأسطورة اليونانية Atlas.`
+  },
+  {
+    topic:`Atlas (C1)`,
+    q:`Which is NOT a characteristic of the atlas?`,
+    o:[`No vertebral body`,`Anterior and posterior arches with two lateral masses`,`A prominent spinous process`,`Two transverse foramina`], c:2,
+    en:`The atlas has NO spinous process. It has no body, anterior and posterior arches, 2 lateral masses and 2 transverse foramina.`,
+    ar:`الـ atlas ما فيه spinous process ولا body.`
+  },
+  {
+    topic:`Atlas (C1)`,
+    q:`The atlas articulates superiorly and inferiorly with:`,
+    o:[`Skull (atlanto-occipital joint) and axis (atlanto-axial joint)`,`Axis (atlanto-occipital) and C3 (atlanto-axial)`,`Mandible and axis`,`Skull (atlanto-axial) and axis (atlanto-occipital)`], c:0,
+    en:`Superiorly the atlas articulates with the skull (atlanto-occipital joint); inferiorly with the axis (atlanto-axial joint).`,
+    ar:`من فوق مع الـ skull (atlanto-occipital) ومن تحت مع الـ axis (atlanto-axial).`
+  },
+  {
+    topic:`Axis (C2)`,
+    q:`The dens of the axis represents:`,
+    o:[`The spinous process of the atlas`,`The transverse process of C3`,`The lamina of the axis`,`The body of the atlas that has fused with the body of the axis`], c:3,
+    en:`The dens (odontoid process) represents the body of the atlas that fused with the body of the axis, which explains why the atlas has no body.`,
+    ar:`الـ dens بمثل جسم الـ atlas الي اندمج مع جسم الـ axis، ولهيك الـ atlas ما عنده body.`
+  },
+  {
+    topic:`Axis (C2)`,
+    q:`The odontoid process (dens) of the axis:`,
+    o:[`"Dens" means tooth; it binds to the atlas at the A-A joint`,`"Dens" means saddle; it binds to the occipital bone`,`"Dens" means wing; it binds to the sphenoid`,`"Dens" means tooth; it articulates with the mandible`], c:0,
+    en:`Dens = tooth. The odontoid process binds to the atlas at the atlanto-axial (A-A) joint.`,
+    ar:`كلمة dens تعني "سن"، والـ odontoid process بربط الـ axis مع الـ atlas بالـ atlanto-axial joint.`
+  },
+  {
+    topic:`Vertebrae`,
+    q:`Compared to thoracic spinous processes, lumbar spinous processes are:`,
+    o:[`Long, thick, and project inferiorly`,`Slender and bifid`,`Short and blunt, projecting posteriorly rather than inferiorly`,`Absent`], c:2,
+    en:`Thoracic spinous processes are long, fairly thick and mostly project inferiorly. Lumbar ones are short and blunt, projecting posteriorly.`,
+    ar:`الـ thoracic طويلة وسميكة وبتنزل للأسفل، أما الـ lumbar فقصيرة وغليظة وبتروح للخلف.`
+  },
+  {
+    topic:`Vertebrae`,
+    q:`Which statement about lumbar vertebrae is correct?`,
+    o:[`Smallest vertebrae, with small transverse processes and articular facets for ribs`,`Larger than cervical, with long spinous processes and two transverse foramina`,`Thin intervertebral discs and rib facets present`,`Largest vertebrae, with large and blunt transverse processes and one vertebral foramen`], c:3,
+    en:`Lumbar vertebrae are the largest, with large blunt transverse processes, one vertebral foramen, massive discs and no rib facets.`,
+    ar:`الـ lumbar أكبر الفقرات، transverse processes كبيرة وغليظة، foramen واحد، discs ضخمة، وما فيها rib facets.`
+  }
+];
+
+/* =========================================================
+   أدوات مساعدة
+   ========================================================= */
+const LETTERS = ['A','B','C','D'];
+const TOTAL = QUESTIONS.length;
+
+const quizEl        = document.getElementById('quiz');
+const resultEl      = document.getElementById('result');
+const timerEl       = document.getElementById('timer');
+const statCorrectEl = document.getElementById('statCorrect');
+const statWrongEl   = document.getElementById('statWrong');
+const statAnsEl     = document.getElementById('statAnswered');
+const statScoreEl   = document.getElementById('statScore');
+const progressFill  = document.getElementById('progressFill');
+
+let state = {
+  answered: 0,
+  correct: 0,
+  wrong: 0,
+  startTime: 0,
+  timerId: null,
+  finished: false
+};
+
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+
+function formatTime(totalSeconds){
+  const h = Math.floor(totalSeconds / 3600);
+  const m = Math.floor((totalSeconds % 3600) / 60);
+  const s = totalSeconds % 60;
+  return h > 0 ? (h + ':' + pad(m) + ':' + pad(s)) : (pad(m) + ':' + pad(s));
+}
+
+function elapsedSeconds(){
+  return Math.floor((Date.now() - state.startTime) / 1000);
+}
+
+/* =========================================================
+   المؤقت
+   ========================================================= */
+function startTimer(){
+  clearInterval(state.timerId);
+  state.startTime = Date.now();
+  timerEl.textContent = '00:00';
+  state.timerId = setInterval(() => {
+    timerEl.textContent = formatTime(elapsedSeconds());
+  }, 1000);
+}
+
+/* =========================================================
+   تحديث لوحة الإحصائيات
+   ========================================================= */
+function updateStats(){
+  statCorrectEl.textContent = state.correct;
+  statWrongEl.textContent   = state.wrong;
+  statAnsEl.textContent     = state.answered + ' / ' + TOTAL;
+
+  const pct = Math.round((state.correct / TOTAL) * 100);
+  statScoreEl.textContent = pct + '%';
+
+  const answeredPct = (state.answered / TOTAL) * 100;
+  progressFill.style.width = answeredPct + '%';
+}
+
+/* =========================================================
+   بناء الامتحان
+   ========================================================= */
+function buildQuiz(){
+  quizEl.innerHTML = '';
+  resultEl.classList.add('hidden');
+
+  const questionOrder = shuffle(QUESTIONS.map((_, i) => i));
+
+  questionOrder.forEach((qIndex, position) => {
+    const q = QUESTIONS[qIndex];
+
+    /* --- خيارات عشوائية --- */
+    const opts = q.o.map((text, i) => ({ text: text, isCorrect: i === q.c }));
+    const shuffledOpts = shuffle(opts);
+
+    /* --- البطاقة --- */
+    const card = document.createElement('article');
+    card.className = 'q-card';
+    card.style.animationDelay = Math.min(position, 12) * 0.02 + 's';
+
+    const head = document.createElement('div');
+    head.className = 'q-head';
+    head.innerHTML =
+      '<span class="q-num">Q' + (position + 1) + '</span>' +
+      '<span class="q-topic">' + q.topic + '</span>';
+
+    const qText = document.createElement('p');
+    qText.className = 'q-text';
+    qText.setAttribute('dir', 'ltr');
+    qText.textContent = q.q;
+
+    const optionsWrap = document.createElement('div');
+    optionsWrap.className = 'options';
+
+    shuffledOpts.forEach((op, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.dataset.correct = op.isCorrect ? '1' : '0';
+
+      const letter = document.createElement('span');
+      letter.className = 'letter';
+      letter.textContent = LETTERS[i];
+
+      const txt = document.createElement('span');
+      txt.className = 'opt-text';
+      txt.setAttribute('dir', 'ltr');
+      txt.textContent = op.text;
+
+      const mark = document.createElement('span');
+      mark.className = 'mark';
+
+      btn.appendChild(letter);
+      btn.appendChild(txt);
+      btn.appendChild(mark);
+
+      btn.addEventListener('click', () => handleAnswer(card, btn, q));
+
+      optionsWrap.appendChild(btn);
+    });
+
+    const feedback = document.createElement('div');
+    feedback.className = 'feedback';
+    feedback.hidden = true;
+
+    card.appendChild(head);
+    card.appendChild(qText);
+    card.appendChild(optionsWrap);
+    card.appendChild(feedback);
+
+    quizEl.appendChild(card);
+  });
+}
+
+/* =========================================================
+   معالجة الإجابة
+   ========================================================= */
+function handleAnswer(card, clickedBtn, q){
+  if (card.classList.contains('answered')) return;
+  card.classList.add('answered');
+
+  const isRight = clickedBtn.dataset.correct === '1';
+  const allBtns = card.querySelectorAll('.opt');
+
+  let correctText = '';
+
+  allBtns.forEach(b => {
+    b.disabled = true;
+    if (b.dataset.correct === '1'){
+      b.classList.add('correct');
+      b.querySelector('.mark').textContent = '✓';
+      correctText = b.querySelector('.opt-text').textContent;
+    } else {
+      b.classList.add('dimmed');
+    }
+  });
+
+  if (!isRight){
+    clickedBtn.classList.remove('dimmed');
+    clickedBtn.classList.add('wrong');
+    clickedBtn.querySelector('.mark').textContent = '✗';
+  }
+
+  /* --- صندوق التوضيح --- */
+  const fb = card.querySelector('.feedback');
+  fb.hidden = false;
+  fb.className = 'feedback ' + (isRight ? 'ok' : 'bad');
+
+  const title = document.createElement('div');
+  title.className = 'fb-title';
+  if (isRight){
+    title.textContent = '✅ إجابة صحيحة! أحسنت';
+  } else {
+    title.innerHTML = '❌ إجابة خاطئة — الإجابة الصحيحة: <b>' + correctText + '</b>';
+  }
+
+  const en = document.createElement('div');
+  en.className = 'fb-en';
+  en.setAttribute('dir', 'ltr');
+  en.textContent = '💡 ' + q.en;
+
+  const ar = document.createElement('div');
+  ar.className = 'fb-ar';
+  ar.setAttribute('dir', 'rtl');
+  ar.textContent = '🗒️ ' + q.ar;
+
+  fb.appendChild(title);
+  fb.appendChild(en);
+  fb.appendChild(ar);
+
+  /* --- العدّادات --- */
+  state.answered++;
+  if (isRight) state.correct++;
+  else state.wrong++;
+
+  updateStats();
+
+  if (state.answered === TOTAL) finishExam();
+}
+
+/* =========================================================
+   إنهاء الامتحان
+   ========================================================= */
+function finishExam(){
+  if (state.finished) return;
+  state.finished = true;
+  clearInterval(state.timerId);
+
+  const pct = Math.round((state.correct / TOTAL) * 100);
+  const timeStr = formatTime(elapsedSeconds());
+
+  document.getElementById('scorePct').textContent = pct + '%';
+  document.getElementById('ring').style.setProperty('--p', pct);
+  document.getElementById('rCorrect').textContent = state.correct;
+  document.getElementById('rWrong').textContent = state.wrong;
+  document.getElementById('rScore').textContent = state.correct + ' / ' + TOTAL;
+  document.getElementById('rTime').textContent = timeStr;
+
+  let msg = '';
+  if (pct >= 90)      msg = 'ممتاز جداً! أداء رائع 🌟 استمر على هذا المستوى.';
+  else if (pct >= 80) msg = 'جيد جداً 👏 معلوماتك قوية، راجع الأخطاء البسيطة فقط.';
+  else if (pct >= 70) msg = 'جيد 🙂 تحتاج مراجعة سريعة لبعض النقاط.';
+  else if (pct >= 60) msg = 'مقبول 📖 راجع التوضيحات الموجودة تحت كل سؤال.';
+  else                msg = 'تحتاج مراجعة أكثر 💪 لا تقلق، أعد المحاولة بعد المراجعة.';
+
+  document.getElementById('resultMsg').textContent = msg;
+  resultEl.classList.remove('hidden');
+
+  setTimeout(() => {
+    resultEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 250);
+}
+
+/* =========================================================
+   إعادة تعيين
+   ========================================================= */
+function resetQuiz(){
+  clearInterval(state.timerId);
+  state = { answered: 0, correct: 0, wrong: 0, startTime: 0, timerId: null, finished: false };
+
+  updateStats();
+  buildQuiz();
+  startTimer();
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* =========================================================
+   التشغيل
+   ========================================================= */
+document.getElementById('resetBtn').addEventListener('click', resetQuiz);
+document.getElementById('topBtn').addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+buildQuiz();
+updateStats();
+startTimer();
+</script>
+</body>
+</html>
